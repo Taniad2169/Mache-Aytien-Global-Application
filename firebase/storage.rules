@@ -1,0 +1,28 @@
+rules_version = '2';
+// Coupon/flyer uploads for Mache Haitien Global listings (mache-haitien-global project).
+// Tania, Dec 13 2026: business owners log in with the email/password they set at sign-up
+// and manage their own coupon/flyer -- "our own platform, our own rules" (no Meta/Facebook
+// ad-review restrictions apply here). The onboarding video is added by Tania/George directly
+// in the Firebase console, so there is no upload path for it here.
+//
+// An owner may only write into the folder for the one listing their login is linked to,
+// checked against the private listing_owners mapping in Firestore -- never against
+// anything stored on the public listing document itself (that document never carries
+// the owner's email, to keep it private).
+service firebase.storage {
+  match /b/{bucket}/o {
+    function ownsListing(listingId) {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/listing_owners/$(request.auth.token.email))
+        && firestore.get(/databases/(default)/documents/listing_owners/$(request.auth.token.email)).data.listingId == listingId;
+    }
+    match /listings/{listingId}/promo/{fileName} {
+      allow read: if true;
+      allow write: if ownsListing(listingId) && request.resource.size < 8 * 1024 * 1024
+        && (request.resource.contentType.matches('application/pdf') || request.resource.contentType.matches('image/.*'));
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

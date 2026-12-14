@@ -249,6 +249,7 @@
   <section class="mhg-panel" id="panelOwners" aria-label="Business owners">
   <button type="button" class="mhg-slide-btn mhg-to-search" id="mhgGoSearch">🔎 <span data-s="goSearch">Searching for a business? Click here</span> <span aria-hidden="true">→</span></button>
   <a class="mhg-big-btn mhg-big-db" href="https://taniad2169.github.io/George-Data-base/#business-owners" target="_blank" rel="noopener">🗂️ <span data-s="dbOwners">Click to view our database and sign up for free</span></a>
+  <button type="button" class="mhg-slide-btn mhg-to-owners" id="mhgOpenManage" style="margin-top:0" data-key="manageLink">Already registered? Manage your coupon or flyer</button>
 
   <!-- YOUTUBE VIDEO -->
   <div class="video-container">
@@ -289,8 +290,19 @@
 
     <!-- Email -->
     <div class="form-group">
-      <label data-key="emailLabel" for="bizEmail">Business Email (private):</label>
-      <input type="email" id="bizEmail" autocomplete="email" maxlength="120" placeholder="name@example.com">
+      <label data-key="emailLabel" for="bizEmail">Business Email (private, also used to manage your coupons later):</label>
+      <input type="email" id="bizEmail" required autocomplete="email" maxlength="120" placeholder="name@example.com">
+    </div>
+
+    <!-- Password (to manage coupons/flyers later) -->
+    <div class="form-group">
+      <label data-key="pwLabel" for="bizPassword">Create a password (so you can add or remove your own coupons and flyers later):</label>
+      <input type="password" id="bizPassword" required autocomplete="new-password" minlength="6" maxlength="100" placeholder="At least 6 characters">
+    </div>
+    <div class="form-group">
+      <label data-key="pwConfirmLabel" for="bizPasswordConfirm">Confirm password:</label>
+      <input type="password" id="bizPasswordConfirm" required autocomplete="new-password" minlength="6" maxlength="100" placeholder="Retype your password">
+      <small class="word-count" id="pwMsg" style="color:#b3261e"></small>
     </div>
 
     <!-- Website / Social link -->
@@ -613,7 +625,7 @@
           <option value="Ukraine">Ukraine</option>
           <option value="United Arab Emirates">United Arab Emirates</option>
           <option value="United Kingdom">United Kingdom</option>
-          <option value="United States Minor Outlying Islands">United States Minor Outlying Islands</option>
+          <option value="United States">USA - United States of America</option>
           <option value="Uruguay">Uruguay</option>
           <option value="Uzbekistan">Uzbekistan</option>
           <option value="Vanuatu">Vanuatu</option>
@@ -777,7 +789,13 @@
       langLabel: "Preferred Language:",
       ownerLabel: "Name of Owner:",
       phoneLabel: "Business Phone (with country code):",
-      emailLabel: "Business Email (private):",
+      emailLabel: "Business Email (private, also used to manage your coupons later):",
+      pwLabel: "Create a password (so you can add or remove your own coupons and flyers later):",
+      pwConfirmLabel: "Confirm password:",
+      pwMismatchMsg: "Passwords do not match.",
+      pwTooShortMsg: "Password must be at least 6 characters.",
+      acctErrMsg: "We couldn't set up your login. Please check your email and password and try again.",
+      manageLink: "Already registered? Manage your coupon or flyer",
       websiteLabel: "Website or social media link (optional):",
       privacyNote: "Your business name, industry, city, phone and website will appear in our public directory so Rachel can help customers find you. Your name, email and comments stay private.",
       businessLabel: "Business Name:",
@@ -812,7 +830,13 @@
       langLabel: "Langue Préférée:",
       ownerLabel: "Nom du Propriétaire:",
       phoneLabel: "Téléphone de l'entreprise (avec indicatif pays) :",
-      emailLabel: "Email de l'entreprise (privé) :",
+      emailLabel: "Email de l'entreprise (privé, sert aussi à gérer vos coupons plus tard) :",
+      pwLabel: "Créez un mot de passe (pour pouvoir ajouter ou retirer vos coupons et flyers plus tard) :",
+      pwConfirmLabel: "Confirmez le mot de passe :",
+      pwMismatchMsg: "Les mots de passe ne correspondent pas.",
+      pwTooShortMsg: "Le mot de passe doit contenir au moins 6 caractères.",
+      acctErrMsg: "Nous n'avons pas pu créer votre accès. Vérifiez votre email et votre mot de passe et réessayez.",
+      manageLink: "Déjà inscrit ? Gérez votre coupon ou flyer",
       websiteLabel: "Site web ou lien de réseau social (optionnel) :",
       privacyNote: "Le nom, le secteur, la ville, le téléphone et le site web de votre entreprise apparaîtront dans notre annuaire public pour que Rachel aide les clients à vous trouver. Votre nom, votre email et vos commentaires restent privés.",
       businessLabel: "Nom de l'Entreprise:",
@@ -847,7 +871,13 @@
       langLabel: "Lang Preferans:",
       ownerLabel: "Non Pwopriyetè:",
       phoneLabel: "Telefòn biznis la (ak kòd peyi a):",
-      emailLabel: "Imel biznis la (prive):",
+      emailLabel: "Imel biznis la (prive, l ap sèvi tou pou jere kipon ou pita):",
+      pwLabel: "Kreye yon modpas (pou ou ka ajoute oswa retire kipon ak flyer ou pita):",
+      pwConfirmLabel: "Konfime modpas la:",
+      pwMismatchMsg: "Modpas yo pa menm.",
+      pwTooShortMsg: "Modpas la dwe gen omwen 6 karaktè.",
+      acctErrMsg: "Nou pa t ka kreye kont ou. Tanpri verifye imel ak modpas ou epi eseye ankò.",
+      manageLink: "Ou deja enskri? Jere kipon oswa flyer ou",
       websiteLabel: "Sit wèb oswa lyen rezo sosyal (opsyonèl):",
       privacyNote: "Non biznis ou, endistri a, vil la, telefòn ak sit wèb ou ap parèt nan anyè piblik nou an pou Rachel ka ede kliyan jwenn ou. Non ou, imel ou ak kòmantè ou rete prive.",
       businessLabel: "Non Biznis:",
@@ -882,7 +912,13 @@
       langLabel: "Idioma preferido:",
       ownerLabel: "Nombre del propietario:",
       phoneLabel: "Teléfono del negocio (con código de país):",
-      emailLabel: "Correo del negocio (privado):",
+      emailLabel: "Correo del negocio (privado, también se usa para gestionar sus cupones más tarde):",
+      pwLabel: "Cree una contraseña (para poder agregar o quitar sus cupones y volantes más tarde):",
+      pwConfirmLabel: "Confirme la contraseña:",
+      pwMismatchMsg: "Las contraseñas no coinciden.",
+      pwTooShortMsg: "La contraseña debe tener al menos 6 caracteres.",
+      acctErrMsg: "No pudimos crear su acceso. Revise su correo y contraseña e intente de nuevo.",
+      manageLink: "¿Ya está registrado? Gestione su cupón o volante",
       websiteLabel: "Sitio web o enlace de redes sociales (opcional):",
       privacyNote: "El nombre, la industria, la ciudad, el teléfono y el sitio web de su negocio aparecerán en nuestro directorio público para que Rachel ayude a los clientes a encontrarlo. Su nombre, su correo y sus comentarios se mantienen privados.",
       businessLabel: "Nombre del negocio:",
@@ -961,7 +997,7 @@
   }
 
   // 4. WHATSAPP SUBMISSION LOGIC
-  function submitToWhatsApp(event) {
+  async function submitToWhatsApp(event) {
     event.preventDefault();
     
     // Get values from form
@@ -994,9 +1030,20 @@
     let googleReview = document.getElementById('googleReview').value.trim();
     if (googleReview && !/^https?:\/\//i.test(googleReview)) googleReview = 'https://' + googleReview;
     const bizPhone = document.getElementById('bizPhone').value.trim();
-    const bizEmail = document.getElementById('bizEmail').value.trim();
+    const bizEmail = document.getElementById('bizEmail').value.trim().toLowerCase();
+    const bizPassword = document.getElementById('bizPassword').value;
+    const bizPasswordConfirm = document.getElementById('bizPasswordConfirm').value;
     let bizWebsite = document.getElementById('bizWebsite').value.trim();
     if (bizWebsite && !/^https?:\/\//i.test(bizWebsite)) bizWebsite = 'https://' + bizWebsite;
+
+    // Password check (so the owner can log back in later to manage their coupon/flyer)
+    {
+      const pwMsgEl = document.getElementById('pwMsg');
+      const trNow = (typeof translations !== 'undefined' && translations[document.getElementById('languageSelect').value]) || translations.en;
+      if (pwMsgEl) pwMsgEl.textContent = '';
+      if (bizPassword.length < 6) { if (pwMsgEl) pwMsgEl.textContent = trNow.pwTooShortMsg || 'Password must be at least 6 characters.'; document.getElementById('bizPassword').focus(); return; }
+      if (bizPassword !== bizPasswordConfirm) { if (pwMsgEl) pwMsgEl.textContent = trNow.pwMismatchMsg || 'Passwords do not match.'; document.getElementById('bizPasswordConfirm').focus(); return; }
+    }
 
     // Build WhatsApp Message
     let message = `*New Business Directory Submission*\n\n`;
@@ -1056,6 +1103,26 @@
     const btn = document.querySelector('#businessForm .submit-btn');
     if (status) { status.className = 'save-status'; status.textContent = tr.savingMsg || 'Saving…'; }
     if (btn) btn.disabled = true;
+
+    // Set up the owner's login (email/password) before saving, so they can come back later
+    // to manage their own coupon/flyer. This never touches the public listing or submission --
+    // it's a separate account, and if it fails for some reason the registration below is not blocked.
+    if (window.MHGAuth) {
+      try { await window.MHGAuth.createAccount(bizEmail, bizPassword); }
+      catch (e) {
+        if (e && e.code === 'auth/email-already-in-use') {
+          // They (or a different business using the same email) already have a login --
+          // sign in instead so the listing_owners link below still gets written for this
+          // submission. If the password doesn't match, that's fine too: we just continue
+          // without a linked login rather than blocking the registration over it.
+          try { await window.MHGAuth.signIn(bizEmail, bizPassword); }
+          catch (e2) { console.error('Could not sign in to existing account:', e2); }
+        } else {
+          console.error('Account creation failed (continuing without blocking registration):', e);
+        }
+      }
+    }
+
     window.saveBusinessSubmission(data, lang, { status: 'free', method: 'free' })
       .catch(() => {
         if (status) {
@@ -1096,6 +1163,9 @@
   .mr-listen{display:inline-block;margin-top:6px;border:0;background:none;color:#074f94;font-weight:700;font-size:12.5px;cursor:pointer;padding:0}
   .mr-card{background:#fff;border:1px solid #d6e6f3;border-radius:12px;padding:10px 12px;margin:8px 0 0}
   .mr-card b{color:#074f94;font-size:15px}.mr-card .mr-meta{font-size:12.5px;color:#4a5b6a;margin:3px 0 6px}
+  .mr-card .mr-promo{margin:8px 0;padding:8px 10px;border:1px solid #f0d36b;border-radius:10px;background:#fffdf0;font-size:13.5px}
+  .mr-card .mr-promo b{display:block;margin-bottom:2px}
+  .mr-card .mr-video{display:block;width:100%;max-height:220px;border-radius:10px;margin:8px 0;background:#000}
   .mr-card a{display:inline-block;margin:4px 8px 0 0;font-size:13px;font-weight:700;color:#074f94}
   .mr-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0;background:#fff}
   .mr-chips button{border:1.5px solid #cfe0ee;background:#fff;color:#074f94;border-radius:999px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer}
@@ -1139,7 +1209,7 @@
       add: "To add your business, fill in the form on this page and tap the submit button. Once it's saved, I can find it for customers right away.",
       thanks: "You're welcome! Anything else I can find for you?",
       err: "Sorry, I couldn't reach the directory right now. Please check your connection and try again.",
-      call: 'Call', wa: 'WhatsApp', web: 'Website', rev: 'Google reviews', yrs: 'In business', more: (n) => `…and ${n} more. Add a city or a business type to narrow it down.`,
+      call: 'Call', wa: 'WhatsApp', web: 'Website', rev: 'Google reviews', getCoupon: 'Download coupon/flyer', yrs: 'In business', more: (n) => `…and ${n} more. Add a city or a business type to narrow it down.`,
       noVoice: "This phone or browser doesn't have a matching voice, so I'll answer in text. You can still read everything here." },
     fr: { launch: 'Demandez à Rachel', sub: 'Assistante Mache Ayisien Global', voiceOn: '🔊 Voix activée', voiceOff: '🔇 Voix coupée', lang: 'Langue', listen: '🔊 Écouter', ph: 'Demandez… ex. « médecin à Miami »', send: 'Envoyer', close: 'Fermer',
       foot: "Rachel cherche les entreprises inscrites dans l'annuaire Mache Ayisien Global.",
@@ -1153,7 +1223,7 @@
       add: "Pour ajouter votre entreprise, remplissez le formulaire de cette page et touchez le bouton d'envoi. Une fois enregistrée, je peux la trouver pour les clients tout de suite.",
       thanks: 'Avec plaisir ! Je peux chercher autre chose pour vous ?',
       err: "Désolée, je n'arrive pas à joindre l'annuaire pour le moment. Vérifiez votre connexion et réessayez.",
-      call: 'Appeler', wa: 'WhatsApp', web: 'Site web', rev: 'Avis Google', yrs: 'En activité', more: (n) => `…et ${n} de plus. Ajoutez une ville ou un type d'entreprise pour affiner.`,
+      call: 'Appeler', wa: 'WhatsApp', web: 'Site web', rev: 'Avis Google', getCoupon: 'Télécharger le coupon/flyer', yrs: 'En activité', more: (n) => `…et ${n} de plus. Ajoutez une ville ou un type d'entreprise pour affiner.`,
       noVoice: "Cet appareil n'a pas de voix française adaptée, je réponds donc par écrit." },
     ht: { launch: 'Mande Rachel', sub: 'Asistan Mache Ayisien Global', voiceOn: '🔊 Vwa limen', voiceOff: '🔇 Vwa fèmen', lang: 'Lang', listen: '🔊 Koute', ph: 'Mande Rachel… egz. "doktè Miami"', send: 'Voye', close: 'Fèmen',
       foot: 'Rachel chèche biznis ki nan anyè Mache Ayisien Global la.',
@@ -1167,7 +1237,7 @@
       add: 'Pou ajoute biznis ou, ranpli fòm ki sou paj sa a epi peze bouton pou voye a. Lè l anrejistre, m ka jwenn li pou kliyan touswit.',
       thanks: 'Avèk plezi! Èske m ka chèche yon lòt bagay pou ou?',
       err: 'Padon, m pa ka rive jwenn anyè a kounye a. Tcheke koneksyon w epi eseye ankò.',
-      call: 'Rele', wa: 'WhatsApp', web: 'Sit wèb', rev: 'Revizyon Google', yrs: 'Nan biznis', more: (n) => `…ak ${n} lòt ankò. Ajoute yon vil oswa yon kalite biznis pou jwenn pi presi.`,
+      call: 'Rele', wa: 'WhatsApp', web: 'Sit wèb', rev: 'Revizyon Google', getCoupon: 'Telechaje kipon/flyer', yrs: 'Nan biznis', more: (n) => `…ak ${n} lòt ankò. Ajoute yon vil oswa yon kalite biznis pou jwenn pi presi.`,
       noVoice: 'Telefòn sa a pa gen vwa kreyòl, kidonk m ap reponn ou pa ekri. Ou ka li tout bagay la a.' }
   };
 
@@ -1337,6 +1407,18 @@
     if (/^https?:\/\//i.test(l.website || '')) html += `<a href="${esc(l.website)}" target="_blank" rel="noopener nofollow">🌐 ${esc(t.web)}</a>`;
     { const rv = /^https?:\/\//i.test(l.googleReviewUrl || '') ? l.googleReviewUrl : 'https://www.google.com/search?q=' + encodeURIComponent((l.businessName || '') + ' ' + (l.city || '') + ' reviews');
       html += `<a href="${esc(rv)}" target="_blank" rel="noopener nofollow">⭐ ${esc(t.rev || 'Google reviews')}</a>`; }
+    // Coupon/flyer and onboarding video: our own platform, our own rules -- shown as-is,
+    // no Meta/Facebook ad-review restrictions apply here.
+    if (l.promoTitle || l.promoText || /^https:\/\//i.test(l.promoFileUrl || '')) {
+      html += `<div class="mr-promo">`;
+      if (l.promoTitle) html += `<b>🎁 ${esc(l.promoTitle)}</b>`;
+      if (l.promoText) html += `<div>${esc(l.promoText)}</div>`;
+      if (/^https:\/\//i.test(l.promoFileUrl || '')) html += `<a href="${esc(l.promoFileUrl)}" target="_blank" rel="noopener" download="${esc(l.promoFileName || 'coupon')}">⬇️ ${esc(t.getCoupon || 'Download coupon/flyer')}</a>`;
+      html += `</div>`;
+    }
+    if (/^https:\/\//i.test(l.videoUrl || '')) {
+      html += `<video class="mr-video" controls preload="metadata" src="${esc(l.videoUrl)}"></video>`;
+    }
     return html + '</div>';
   }
 
@@ -1626,10 +1708,217 @@ window.MHG_PAYMENT = {
 </script>
 <!-- =================== END MHG PAYMENT STEP =================== -->
 
+<!-- ===================== MANAGE MY COUPON/FLYER (owner self-service) =====================
+  A business owner signs in with the email + password they set at registration, then can add,
+  change, or remove their own coupon/flyer. The onboarding video is added by Tania/George
+  directly in the Firebase console, not from here.
+============================================================================ -->
+<style>
+#mhgManage{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:16px;background:rgba(6,22,44,.62);overflow-y:auto}
+#mhgManage[hidden]{display:none!important}
+#mhgManage .mg-card{width:min(430px,100%);background:#fff;color:#14233a;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.35);padding:22px 20px 18px;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;position:relative}
+#mhgManage h2{margin:0 0 4px;font-size:21px;line-height:1.2}
+#mhgManage .mg-sub{margin:0 0 14px;color:#4a5a70;font-size:14px}
+#mhgManage .mg-x{position:absolute;top:14px;right:14px;background:#eef2f7;border:0;color:#24364f;width:32px;height:32px;border-radius:50%;font-size:18px;cursor:pointer}
+#mhgManage label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px;color:#24364f}
+#mhgManage input[type=email],#mhgManage input[type=password],#mhgManage input[type=text],#mhgManage textarea{width:100%;box-sizing:border-box;font:15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:12px;border:1.5px solid #c7d3e2;border-radius:10px;background:#fff;color:#14233a}
+#mhgManage textarea{resize:vertical;min-height:70px}
+#mhgManage input:focus,#mhgManage textarea:focus{outline:none;border-color:#1a73e8;box-shadow:0 0 0 3px rgba(26,115,232,.18)}
+#mhgManage .mg-err{min-height:20px;color:#b3261e;font-size:13.5px;font-weight:600;margin:10px 0 2px}
+#mhgManage .mg-ok{min-height:20px;color:#1b7a3d;font-size:13.5px;font-weight:600;margin:10px 0 2px}
+#mhgManage button.mg-btn{font:700 16px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;border-radius:12px;padding:14px 16px;cursor:pointer;border:0;width:100%;margin-top:6px}
+#mhgManage button.mg-btn[disabled]{opacity:.6;cursor:wait}
+#mhgManage .mg-primary{background:#074f94;color:#fff}
+#mhgManage .mg-danger{background:#fdecea;color:#b3261e}
+#mhgManage .mg-link{background:none;border:0;color:#074f94;font-weight:700;cursor:pointer;padding:8px 0;font-size:13.5px;text-decoration:underline}
+#mhgManage .mg-file-status{font-size:13px;color:#4a5a70;margin-top:6px}
+#mhgManage .mg-current{display:inline-block;margin-top:4px;color:#074f94;font-weight:700;text-decoration:none}
+</style>
+<div id="mhgManage" hidden role="dialog" aria-modal="true" aria-labelledby="mgTitle">
+  <div class="mg-card" id="mgCard"></div>
+</div>
+<script>
+(function(){
+  const MT = {
+    en:{signTitle:'Manage your coupon/flyer',signSub:'Sign in with the email and password you used when you registered your business.',
+        email:'Email',password:'Password',signIn:'Sign in',forgot:'Forgot password?',forgotSent:'If that email has an account, a reset link was just sent to it.',
+        wrongLogin:"We couldn't sign you in. Please check your email and password.",noListing:"We couldn't find a listing linked to this email. Please contact us on WhatsApp.",
+        editTitle:'Your coupon/flyer',editSub:'This shows on your public listing so customers can see and download it. Leave blank to show nothing.',
+        titleLabel:'Title',titlePh:'e.g. 20% off this week',textLabel:'Details',textPh:'Describe the offer, dates, how to redeem it…',
+        fileLabel:'Coupon or flyer file (PDF or image, up to 8MB)',current:'Current file: ',remove:'Remove coupon/flyer',save:'Save',signOut:'Sign out',
+        saving:'Saving…',saved:'Saved!',saveErr:'Could not save. Please try again.',loading:'Loading…',uploading:'Uploading…',
+        tooLarge:'That file is larger than 8MB. Please choose a smaller file.',badType:'Please choose a PDF or an image file.',
+        changePw:'Change password',newPw:'New password',newPwConfirm:'Confirm new password',changePwSave:'Update password',
+        changePwSaved:'Password updated!',changePwErr:'Could not update password. Please try again.',needsRecentLogin:'For security, please sign out and sign back in, then try changing your password again.',
+        pwTooShort:'Password must be at least 6 characters.',pwMismatch:'Passwords do not match.'},
+    fr:{signTitle:'Gérez votre coupon/flyer',signSub:'Connectez-vous avec l’email et le mot de passe utilisés lors de l’inscription de votre entreprise.',
+        email:'Email',password:'Mot de passe',signIn:'Se connecter',forgot:'Mot de passe oublié ?',forgotSent:'Si un compte existe avec cet email, un lien de réinitialisation vient d’y être envoyé.',
+        wrongLogin:"Connexion impossible. Vérifiez votre email et votre mot de passe.",noListing:"Nous n'avons trouvé aucune inscription liée à cet email. Contactez-nous sur WhatsApp.",
+        editTitle:'Votre coupon/flyer',editSub:'Ceci s’affiche sur votre fiche publique pour que les clients puissent le voir et le télécharger. Laissez vide pour ne rien afficher.',
+        titleLabel:'Titre',titlePh:'ex. 20% de réduction cette semaine',textLabel:'Détails',textPh:'Décrivez l’offre, les dates, comment en profiter…',
+        fileLabel:'Fichier du coupon/flyer (PDF ou image, 8 Mo max)',current:'Fichier actuel : ',remove:'Retirer le coupon/flyer',save:'Enregistrer',signOut:'Se déconnecter',
+        saving:'Enregistrement…',saved:'Enregistré !',saveErr:'Impossible d’enregistrer. Réessayez.',loading:'Chargement…',uploading:'Téléversement…',
+        tooLarge:'Ce fichier dépasse 8 Mo. Choisissez un fichier plus petit.',badType:'Choisissez un fichier PDF ou une image.',
+        changePw:'Changer le mot de passe',newPw:'Nouveau mot de passe',newPwConfirm:'Confirmez le nouveau mot de passe',changePwSave:'Mettre à jour le mot de passe',
+        changePwSaved:'Mot de passe mis à jour !',changePwErr:'Impossible de mettre à jour le mot de passe. Réessayez.',needsRecentLogin:'Pour votre sécurité, déconnectez-vous puis reconnectez-vous, et réessayez.',
+        pwTooShort:'Le mot de passe doit contenir au moins 6 caractères.',pwMismatch:'Les mots de passe ne correspondent pas.'},
+    ht:{signTitle:'Jere kipon/flyer ou',signSub:'Konekte avèk imel ak modpas ou te itilize lè ou te enskri biznis ou.',
+        email:'Imel',password:'Modpas',signIn:'Konekte',forgot:'Ou bliye modpas la?',forgotSent:'Si gen yon kont ak imel sa a, nou fèk voye yon lyen pou reyinisyalize modpas la.',
+        wrongLogin:"Nou pa t ka konekte ou. Tanpri verifye imel ak modpas ou.",noListing:"Nou pa jwenn okenn enskripsyon ki lye ak imel sa a. Tanpri kontakte nou sou WhatsApp.",
+        editTitle:'Kipon/flyer ou',editSub:'Sa a parèt sou fich piblik ou pou kliyan ka wè l epi telechaje l. Kite l vid pou pa afiche anyen.',
+        titleLabel:'Tit',titlePh:'egz. 20% rabè semèn sa a',textLabel:'Detay',textPh:'Dekri òf la, dat yo, kijan pou itilize l…',
+        fileLabel:'Fichye kipon oswa flyer (PDF oswa imaj, maksimòm 8MB)',current:'Fichye aktyèl: ',remove:'Retire kipon/flyer',save:'Anrejistre',signOut:'Dekonekte',
+        saving:'N ap anrejistre…',saved:'Anrejistre!',saveErr:'Nou pa t ka anrejistre. Tanpri eseye ankò.',loading:'N ap chaje…',uploading:'N ap telechaje…',
+        tooLarge:'Fichye sa a pi gwo pase 8MB. Tanpri chwazi yon fichye ki pi piti.',badType:'Tanpri chwazi yon fichye PDF oswa yon imaj.',
+        changePw:'Chanje modpas',newPw:'Nouvo modpas',newPwConfirm:'Konfime nouvo modpas la',changePwSave:'Mete modpas ajou',
+        changePwSaved:'Modpas ajou!',changePwErr:'Nou pa t ka mete modpas ajou. Tanpri eseye ankò.',needsRecentLogin:'Pou sekirite ou, tanpri dekonekte epi rekonekte, apre sa eseye chanje modpas la ankò.',
+        pwTooShort:'Modpas la dwe gen omwen 6 karaktè.',pwMismatch:'Modpas yo pa menm.'},
+    es:{signTitle:'Gestione su cupón/volante',signSub:'Inicie sesión con el correo y la contraseña que usó al registrar su negocio.',
+        email:'Correo',password:'Contraseña',signIn:'Iniciar sesión',forgot:'¿Olvidó su contraseña?',forgotSent:'Si ese correo tiene una cuenta, acabamos de enviarle un enlace para restablecerla.',
+        wrongLogin:"No pudimos iniciar sesión. Revise su correo y contraseña.",noListing:"No encontramos ninguna inscripción vinculada a este correo. Contáctenos por WhatsApp.",
+        editTitle:'Su cupón/volante',editSub:'Esto se muestra en su ficha pública para que los clientes lo vean y lo descarguen. Déjelo vacío para no mostrar nada.',
+        titleLabel:'Título',titlePh:'ej. 20% de descuento esta semana',textLabel:'Detalles',textPh:'Describa la oferta, las fechas, cómo usarla…',
+        fileLabel:'Archivo del cupón/volante (PDF o imagen, hasta 8MB)',current:'Archivo actual: ',remove:'Quitar cupón/volante',save:'Guardar',signOut:'Cerrar sesión',
+        saving:'Guardando…',saved:'¡Guardado!',saveErr:'No se pudo guardar. Intente de nuevo.',loading:'Cargando…',uploading:'Subiendo…',
+        tooLarge:'Ese archivo supera los 8MB. Elija un archivo más pequeño.',badType:'Elija un archivo PDF o una imagen.',
+        changePw:'Cambiar contraseña',newPw:'Nueva contraseña',newPwConfirm:'Confirme la nueva contraseña',changePwSave:'Actualizar contraseña',
+        changePwSaved:'¡Contraseña actualizada!',changePwErr:'No se pudo actualizar la contraseña. Intente de nuevo.',needsRecentLogin:'Por seguridad, cierre sesión y vuelva a iniciarla, luego intente cambiar la contraseña de nuevo.',
+        pwTooShort:'La contraseña debe tener al menos 6 caracteres.',pwMismatch:'Las contraseñas no coinciden.'}
+  };
+  const box = document.getElementById('mhgManage'), card = document.getElementById('mgCard');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let lang = 'en', pendingFile = null;
+  const t = () => MT[lang] || MT.en;
+
+  function close(){ box.hidden = true; card.innerHTML = ''; document.body.style.overflow=''; pendingFile = null; }
+
+  function renderSignIn(err){
+    const T = t();
+    card.innerHTML = `<button type="button" class="mg-x" id="mgX" aria-label="Close">×</button>
+      <h2 id="mgTitle">${esc(T.signTitle)}</h2><p class="mg-sub">${esc(T.signSub)}</p>
+      <label for="mgEmail">${esc(T.email)}</label><input type="email" id="mgEmail" autocomplete="email">
+      <label for="mgPw">${esc(T.password)}</label><input type="password" id="mgPw" autocomplete="current-password">
+      <p class="mg-err" id="mgErr">${err ? esc(err) : ''}</p>
+      <button type="button" class="mg-btn mg-primary" id="mgSignIn">${esc(T.signIn)}</button>
+      <button type="button" class="mg-link" id="mgForgot">${esc(T.forgot)}</button>`;
+    card.querySelector('#mgX').onclick = close;
+    card.querySelector('#mgSignIn').onclick = async () => {
+      const email = card.querySelector('#mgEmail').value.trim(), pw = card.querySelector('#mgPw').value;
+      const btn = card.querySelector('#mgSignIn'); btn.disabled = true;
+      try {
+        await window.MHGAuth.signIn(email, pw);
+        await openEditor();
+      } catch (e) {
+        console.error(e);
+        renderSignIn(e && e.message === 'no-listing-for-this-email' ? t().noListing : t().wrongLogin);
+      }
+    };
+    card.querySelector('#mgForgot').onclick = async () => {
+      const email = card.querySelector('#mgEmail').value.trim();
+      if (!email) return;
+      try { await window.MHGAuth.resetPassword(email); card.querySelector('#mgErr').className = 'mg-ok'; card.querySelector('#mgErr').textContent = t().forgotSent; }
+      catch (e) { console.error(e); }
+    };
+  }
+
+  function renderLoading(){
+    card.innerHTML = `<button type="button" class="mg-x" id="mgX" aria-label="Close">×</button><h2>${esc(t().loading)}</h2>`;
+    card.querySelector('#mgX').onclick = close;
+  }
+
+  async function openEditor(){
+    renderLoading();
+    let data;
+    try { data = await window.MHGCoupon.load(); }
+    catch (e) { console.error(e); renderSignIn(t().noListing); return; }
+    const T = t();
+    card.innerHTML = `<button type="button" class="mg-x" id="mgX" aria-label="Close">×</button>
+      <h2>${esc(T.editTitle)}</h2><p class="mg-sub">${esc(T.editSub)}</p>
+      <label for="mgPTitle">${esc(T.titleLabel)}</label><input type="text" id="mgPTitle" maxlength="80" placeholder="${esc(T.titlePh)}" value="${esc(data.promoTitle)}">
+      <label for="mgPText">${esc(T.textLabel)}</label><textarea id="mgPText" maxlength="500" placeholder="${esc(T.textPh)}">${esc(data.promoText)}</textarea>
+      <label for="mgPFile">${esc(T.fileLabel)}</label><input type="file" id="mgPFile" accept="application/pdf,image/*">
+      <div class="mg-file-status" id="mgFileStatus">${data.promoFileUrl ? T.current + `<a class="mg-current" href="${esc(data.promoFileUrl)}" target="_blank" rel="noopener">${esc(data.promoFileName || 'file')}</a>` : ''}</div>
+      <p class="mg-err" id="mgErr"></p>
+      <button type="button" class="mg-btn mg-primary" id="mgSave">${esc(T.save)}</button>
+      <button type="button" class="mg-btn mg-danger" id="mgRemove">${esc(T.remove)}</button>
+      <button type="button" class="mg-link" id="mgTogglePw">${esc(T.changePw)}</button>
+      <div id="mgPwBox" hidden>
+        <label for="mgNewPw">${esc(T.newPw)}</label><input type="password" id="mgNewPw" autocomplete="new-password" minlength="6">
+        <label for="mgNewPwConfirm">${esc(T.newPwConfirm)}</label><input type="password" id="mgNewPwConfirm" autocomplete="new-password" minlength="6">
+        <p class="mg-err" id="mgPwErr"></p>
+        <button type="button" class="mg-btn mg-primary" id="mgSavePw">${esc(T.changePwSave)}</button>
+      </div>
+      <button type="button" class="mg-link" id="mgSignOut">${esc(T.signOut)}</button>`;
+    card.querySelector('#mgX').onclick = close;
+    card.querySelector('#mgTogglePw').onclick = () => { const b = card.querySelector('#mgPwBox'); b.hidden = !b.hidden; };
+    card.querySelector('#mgSavePw').onclick = async () => {
+      const T2 = t(); const np = card.querySelector('#mgNewPw').value, npc = card.querySelector('#mgNewPwConfirm').value;
+      const err = card.querySelector('#mgPwErr'); const btn = card.querySelector('#mgSavePw');
+      err.className = 'mg-err';
+      if (np.length < 6) { err.textContent = T2.pwTooShort; return; }
+      if (np !== npc) { err.textContent = T2.pwMismatch; return; }
+      btn.disabled = true; err.textContent = '';
+      try {
+        await window.MHGAuth.changePassword(np);
+        err.className = 'mg-ok'; err.textContent = T2.changePwSaved;
+        card.querySelector('#mgNewPw').value = ''; card.querySelector('#mgNewPwConfirm').value = '';
+      } catch (e) {
+        console.error(e);
+        err.textContent = (e && e.code === 'auth/requires-recent-login') ? T2.needsRecentLogin : T2.changePwErr;
+      } finally { btn.disabled = false; }
+    };
+    pendingFile = null;
+    card.querySelector('#mgPFile').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0]; const status = card.querySelector('#mgFileStatus'); const err = card.querySelector('#mgErr');
+      err.textContent = '';
+      if (!f) return;
+      if (f.size > 8 * 1024 * 1024) { err.textContent = t().tooLarge; e.target.value = ''; return; }
+      if (!/^application\/pdf$|^image\//.test(f.type)) { err.textContent = t().badType; e.target.value = ''; return; }
+      pendingFile = f; status.textContent = f.name;
+    });
+    card.querySelector('#mgSignOut').onclick = async () => { await window.MHGAuth.signOutUser(); renderSignIn(); };
+    card.querySelector('#mgRemove').onclick = async () => {
+      const btn = card.querySelector('#mgRemove'); btn.disabled = true;
+      const err = card.querySelector('#mgErr');
+      try { await window.MHGCoupon.remove(data.listingId); await openEditor(); }
+      catch (e) { console.error(e); err.textContent = t().saveErr; btn.disabled = false; }
+    };
+    card.querySelector('#mgSave').onclick = async () => {
+      const btn = card.querySelector('#mgSave'); const err = card.querySelector('#mgErr');
+      btn.disabled = true; err.className = 'mg-err'; err.textContent = pendingFile ? t().uploading : t().saving;
+      try {
+        let fileUrl = data.promoFileUrl, fileName = data.promoFileName;
+        if (pendingFile) { const up = await window.MHGCoupon.uploadFile(data.listingId, pendingFile, 8 * 1024 * 1024); fileUrl = up.url; fileName = up.name; }
+        err.textContent = t().saving;
+        await window.MHGCoupon.save(data.listingId, {
+          promoTitle: card.querySelector('#mgPTitle').value, promoText: card.querySelector('#mgPText').value,
+          promoFileUrl: fileUrl, promoFileName: fileName
+        });
+        err.className = 'mg-ok'; err.textContent = t().saved; btn.disabled = false;
+      } catch (e) { console.error(e); err.className = 'mg-err'; err.textContent = t().saveErr; btn.disabled = false; }
+    };
+  }
+
+  window.MHGManage = {
+    open(l){ lang = (MT[l] ? l : 'en'); box.hidden = false; document.body.style.overflow = 'hidden';
+      if (window.MHGAuth && window.MHGAuth.currentEmail()) openEditor(); else renderSignIn(); },
+    close: close
+  };
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  document.addEventListener('DOMContentLoaded', function(){
+    const btn = document.getElementById('mhgOpenManage');
+    if (btn) btn.addEventListener('click', function(){ window.MHGManage.open((document.getElementById('languageSelect')||{}).value); });
+  });
+})();
+</script>
+<!-- =================== END MANAGE MY COUPON/FLYER =================== -->
+
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getFirestore, collection, doc, setDoc, writeBatch, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getFirestore, collection, doc, setDoc, getDoc, updateDoc, writeBatch, getDocs, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updatePassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+  import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBmVnWxX3rMOxh1LebUw2Up9nxm5C7HG8g",
@@ -1642,6 +1931,8 @@ window.MHG_PAYMENT = {
 
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
+  const auth = getAuth(app);
+  const storage = getStorage(app);
   let listingsCache = null, cacheAt = 0;
 
   function listingFrom(data, payment) {
@@ -1708,6 +1999,13 @@ window.MHG_PAYMENT = {
       };
       try { await write(false); }
       catch (e) { if (e && e.code === 'permission-denied') await write(true); else throw e; } // older rules: save without the new questions
+      // Link this listing to the owner's new login, so they can manage their own coupon/flyer later.
+      // Separate from the batch above on purpose: the business is already registered either way,
+      // and a problem here should never undo that.
+      if (auth.currentUser && auth.currentUser.email) {
+        try { await setDoc(doc(db, 'listing_owners', auth.currentUser.email), { listingId: subRef.id, createdAt: serverTimestamp() }); }
+        catch (e) { console.error('Could not link owner login (coupon self-service may need a manual fix):', e); }
+      }
       if (window.MHGPhotos) window.MHGPhotos.clear();
       listingsCache = null; // so Rachel finds the new business right away
       showSaved(lang, true); resetForm();
@@ -1745,6 +2043,59 @@ window.MHG_PAYMENT = {
     listingsCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     cacheAt = Date.now();
     return listingsCache;
+  };
+
+  // ===================== Owner login + coupon/flyer self-service =====================
+  // One login per business (email/password, set at sign-up). The owner's email is never
+  // put on the public listing -- only in this private link, which only that owner can read.
+  window.MHGAuth = {
+    createAccount(email, password) { return createUserWithEmailAndPassword(auth, email, password); },
+    signIn(email, password) { return signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password); },
+    signOutUser() { return signOut(auth); },
+    resetPassword(email) { return sendPasswordResetEmail(auth, email.trim().toLowerCase()); },
+    changePassword(newPassword) { if (!auth.currentUser) return Promise.reject(new Error('not-signed-in')); return updatePassword(auth.currentUser, newPassword); },
+    currentEmail() { return auth.currentUser ? auth.currentUser.email : ''; }
+  };
+
+  // Finds the signed-in owner's own listing, reads its current coupon/flyer, saves changes to
+  // it, and uploads the flyer/coupon file to Storage. Every call checks the owner is actually
+  // signed in; the Firestore/Storage rules enforce the same thing again on the server side.
+  window.MHGCoupon = {
+    async myListingId() {
+      if (!auth.currentUser) throw new Error('not-signed-in');
+      const link = await getDoc(doc(db, 'listing_owners', auth.currentUser.email));
+      if (!link.exists()) throw new Error('no-listing-for-this-email');
+      return link.data().listingId;
+    },
+    async load() {
+      const listingId = await window.MHGCoupon.myListingId();
+      const snap = await getDoc(doc(db, 'business_listings', listingId));
+      const d = snap.exists() ? snap.data() : {};
+      return { listingId, promoTitle: d.promoTitle || '', promoText: d.promoText || '', promoFileUrl: d.promoFileUrl || '', promoFileName: d.promoFileName || '' };
+    },
+    async uploadFile(listingId, file, maxBytes) {
+      if (file.size > maxBytes) throw new Error('file-too-large');
+      const path = `listings/${listingId}/promo/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const r = storageRef(storage, path);
+      await uploadBytes(r, file, { contentType: file.type });
+      return { url: await getDownloadURL(r), name: file.name };
+    },
+    async save(listingId, { promoTitle, promoText, promoFileUrl, promoFileName }) {
+      await updateDoc(doc(db, 'business_listings', listingId), {
+        promoTitle: (promoTitle || '').trim(),
+        promoText: (promoText || '').trim(),
+        promoFileUrl: promoFileUrl || '',
+        promoFileName: promoFileName || '',
+        promoUpdatedAt: serverTimestamp()
+      });
+      listingsCache = null;
+    },
+    async remove(listingId) {
+      await updateDoc(doc(db, 'business_listings', listingId), {
+        promoTitle: '', promoText: '', promoFileUrl: '', promoFileName: '', promoUpdatedAt: serverTimestamp()
+      });
+      listingsCache = null;
+    }
   };
 </script>
 

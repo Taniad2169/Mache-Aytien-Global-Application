@@ -16,7 +16,10 @@ service cloud.firestore {
     // Public directory cards that Rachel searches. Only the safe public fields
     // (no owner name, email or comments). A listing can only be created in the
     // same batch as its full submission, and cannot be edited or deleted from
-    // the website. Remove a listing yourself in the Firebase console.
+    // the website, except by its own owner updating only their coupon/flyer
+    // below (promoTitle/promoText/promoFileUrl/promoFileName). The onboarding
+    // video (videoUrl) is never written from the website at all -- Tania/George
+    // add it directly in the Firebase console. Remove a listing yourself there too.
     match /business_listings/{listingId} {
       allow get: if true;
       allow list: if request.query.limit <= 500;
@@ -24,7 +27,8 @@ service cloud.firestore {
       // testing, "paid" from Stripe) and only for a submission that exists.
       allow create: if isValidListing(request.resource.data)
           && existsAfter(/databases/$(database)/documents/business_submissions/$(listingId));
-      allow update, delete: if false;
+      allow update: if isOwnListing(listingId) && isValidPromoUpdate(request.resource.data);
+      allow delete: if false;
     }
 
     // Up to 2 photos per listing (small JPEGs saved by the form). Created together
@@ -33,6 +37,20 @@ service cloud.firestore {
       allow get: if true;
       allow create: if isValidPhotos(request.resource.data)
           && existsAfter(/databases/$(database)/documents/business_listings/$(listingId));
+      allow list, update, delete: if false;
+    }
+
+    // Private link from a signed-in owner (by their login email) to the one listing
+    // they may update. Never listable (that would let anyone enumerate owner emails);
+    // an owner can only ever read/create their own, keyed by their own auth email.
+    // Written once, right after the owner's account is created at sign-up.
+    match /listing_owners/{ownerEmail} {
+      allow get: if request.auth != null && request.auth.token.email == ownerEmail;
+      allow create: if request.auth != null && request.auth.token.email == ownerEmail
+          && request.resource.data.keys().hasOnly(['listingId', 'createdAt'])
+          && request.resource.data.listingId is string
+          && request.resource.data.createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/business_listings/$(request.resource.data.listingId));
       allow list, update, delete: if false;
     }
 
@@ -57,6 +75,31 @@ service cloud.firestore {
     function validWebsite(v) {
       return v is string && v.size() <= 200
           && (v == '' || v.matches('^https?://.+$'));
+    }
+
+    // True if the signed-in user's own login (by email) is linked to this listing,
+    // via the private listing_owners mapping -- never via anything on the public
+    // listing document itself.
+    function isOwnListing(listingId) {
+      return request.auth != null
+          && exists(/databases/$(database)/documents/listing_owners/$(request.auth.token.email))
+          && get(/databases/$(database)/documents/listing_owners/$(request.auth.token.email)).data.listingId == listingId;
+    }
+
+    function validPromoFile(v) {
+      return v is string && v.size() <= 300 && (v == '' || v.matches('^https://.+$'));
+    }
+
+    // An owner update may only touch these fields, nothing else on the listing --
+    // not payment, not status, not videoUrl (that's console-only), not anything else.
+    function isValidPromoUpdate(d) {
+      return request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['promoTitle', 'promoText', 'promoFileUrl', 'promoFileName', 'promoUpdatedAt'])
+          && (!('promoTitle' in d) || str(d.promoTitle, 80))
+          && (!('promoText' in d) || str(d.promoText, 500))
+          && (!('promoFileUrl' in d) || validPromoFile(d.promoFileUrl))
+          && (!('promoFileName' in d) || str(d.promoFileName, 200))
+          && d.promoUpdatedAt == request.time;
     }
 
     // Payment record: status and the last 4 digits only. Card numbers,
