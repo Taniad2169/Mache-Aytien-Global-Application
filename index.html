@@ -57,6 +57,15 @@ input:focus,select:focus{border-color:var(--light)}
 .btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:var(--dark);color:#fff;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer;text-align:center;text-decoration:none}
 .btn:disabled{opacity:.6;cursor:wait}
 .btn.pay{background:var(--ok)}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.quick{background:#eef8f1;border:1.5px solid #9ad2b1;border-radius:14px;padding:14px 16px;margin-top:12px;text-align:center}
+.quick p{margin:0 0 10px}
+.quick .btn.pay{display:inline-block;width:auto;padding:12px 22px;font-size:1rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.actions .btn{flex:1 1 220px;width:auto}
+.nexthint{margin:8px 0 0;font-size:.86rem;color:var(--muted);text-align:center}
+#payNext:target,#payNext.hit{animation:pulse 1.2s ease-in-out 2}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(23,121,74,.0)}50%{box-shadow:0 0 0 8px rgba(23,121,74,.35)}}
 #formMsg{margin-top:12px;font-weight:600}
 #formMsg.bad{color:var(--err)}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:none;z-index:20}
@@ -97,6 +106,10 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px}
   </div>
 
   <h2>Business application</h2>
+  <div class="quick" id="quickPay" role="note">
+    <p><b>Don't have time yet to fill out the form?</b> Click here to make the payment and we will call you to fill out the form together.</p>
+    <a class="btn pay" id="quickBtn" href="#payNext">Click here to make the payment</a>
+  </div>
   <form id="app" class="card" novalidate autocomplete="on">
     <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="hp" id="hp" tabindex="-1" autocomplete="off"></label></div>
 
@@ -162,7 +175,11 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px}
     <div class="f" data-f="consent" style="margin-top:12px"><label class="chk"><input type="checkbox" id="consent" name="consent"> <span>I have read the disclaimer and agree to be contacted by The WebSwan about my application. <span class="req">*</span></span></label>
       <div class="err">Please tick the box to continue.</div></div>
 
-    <button class="btn" type="submit" id="go">Submit application</button>
+    <div class="actions">
+      <button class="btn" type="submit" id="go">Submit application</button>
+      <a class="btn pay" id="payNext" href="https://buy.stripe.com/7sY5kFentgpi3d44tG3Nm0y" target="_blank" rel="noopener">Next: pay $125 now</a>
+    </div>
+    <p class="nexthint">Short on time? Choose Next to pay $125 now and we will call you to fill out the form together.</p>
     <div id="formMsg" role="status" aria-live="polite"></div>
   </form>
 
@@ -244,6 +261,13 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px}
       })
       .catch(function () { msg.className = "bad"; msg.textContent = "We could not send your application just now. Please check your connection and try again."; })
       .then(function () { go.disabled = false; go.textContent = "Submit application"; });
+  });
+
+  var qb = document.getElementById("quickBtn");
+  if (qb) qb.addEventListener("click", function () {
+    var t = $("payNext"); if (!t) return;
+    t.classList.remove("hit"); void t.offsetWidth; t.classList.add("hit");
+    setTimeout(function () { t.classList.remove("hit"); }, 2600);
   });
 
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
