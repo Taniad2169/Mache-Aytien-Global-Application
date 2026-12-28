@@ -179,7 +179,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px}
       <div class="err">Please tick the box to continue.</div></div>
 
     <div class="actions">
-      <button class="btn" type="submit" id="go">Submit application</button>
+      <button class="btn" type="submit" id="go">Click here to pay</button>
       <a class="btn pay" id="payNext" href="https://buy.stripe.com/7sY5kFentgpi3d44tG3Nm0y" target="_blank" rel="noopener">Next: pay $125 now</a>
     </div>
     <p class="nexthint">Short on time? Choose Next to pay $125 now and we will call you to fill out the form together.</p>
@@ -244,27 +244,82 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px}
     if (first) { var w = wrap(first); if (w && w.scrollIntoView) w.scrollIntoView({ behavior: "smooth", block: "center" }); }
     return ok;
   }
-  function openPay() { modal.classList.add("on"); bar.style.display = "block"; try { sessionStorage.setItem("mhgApplied", "1"); } catch (e) {} var b = $("payBtn"); if (b && b.focus) b.focus(); }
-  $("payLater").addEventListener("click", function () { modal.classList.remove("on"); });
-  modal.addEventListener("click", function (e) { if (e.target === modal) modal.classList.remove("on"); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") modal.classList.remove("on"); });
-  try { if (sessionStorage.getItem("mhgApplied") === "1") bar.style.display = "block"; } catch (e) {}
+  // The old "submit, then ask them to pay separately" flow is gone (Tania, Dec 27 2026: "no
+  // submission until they pay... BLOCK THEM"). payModal/payBar/payBtn/payLater now go unused by the
+  // main form -- left in place only because the "short on time" quick-pay shortcut below still
+  // links straight to Stripe on its own, which is a separate, intentional flow Tania built for
+  // people who want to pay first and fill out the form with her over the phone.
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     msg.className = ""; msg.textContent = "";
     var d = collect();
     if (!check(d)) { msg.className = "bad"; msg.textContent = "Please fix the highlighted fields."; return; }
-    go.disabled = true; go.textContent = "Sending...";
+    go.disabled = true; go.textContent = "Taking you to payment...";
+    try { sessionStorage.setItem("mhgFormDraft", JSON.stringify(d)); } catch (e) {}
     fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(d) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j && j.ok, j: j }; }); })
       .then(function (r) {
-        if (r.ok) { form.reset(); ["reviewWrap", "adsWrap", "locWrap"].forEach(function (id) { show(id, false); }); msg.textContent = "Application received. Please complete the $125 payment to continue."; openPay(); }
-        else { msg.className = "bad"; msg.textContent = (r.j && r.j.error) || "We could not send your application just now. Please try again in a minute."; }
+        if (r.ok && r.j.checkoutUrl) { location.href = r.j.checkoutUrl; return; }
+        go.disabled = false; go.textContent = "Click here to pay";
+        msg.className = "bad"; msg.textContent = (r.j && r.j.error) || "We could not start your payment just now. Please try again in a minute.";
       })
-      .catch(function () { msg.className = "bad"; msg.textContent = "We could not send your application just now. Please check your connection and try again."; })
-      .then(function () { go.disabled = false; go.textContent = "Submit application"; });
+      .catch(function () {
+        go.disabled = false; go.textContent = "Click here to pay";
+        msg.className = "bad"; msg.textContent = "We could not start your payment just now. Please check your connection and try again.";
+      });
   });
+
+  // Back from Stripe: either they paid (confirm with the server, which is the only thing that ever
+  // actually saves the application, emails Tania and notes Dispatch) or they canceled (restore what
+  // they typed so they don't have to start over).
+  (function handleReturnFromStripe() {
+    var params = new URLSearchParams(location.search);
+    if (params.get("mache_canceled") === "1") {
+      try {
+        var draft = JSON.parse(sessionStorage.getItem("mhgFormDraft") || "null");
+        if (draft) {
+          ["businessName", "ownerName", "address", "phone", "email", "years", "reviewUrl", "adsOther", "locAddr"].forEach(function (id) {
+            if ($(id) && draft[id] != null) $(id).value = draft[id];
+          });
+          ["license", "review", "ads", "locs"].forEach(function (name) {
+            if (!draft[name]) return;
+            var el = form.querySelector('input[name="' + name + '"][value="' + draft[name] + '"]');
+            if (el) el.checked = true;
+          });
+          show("reviewWrap", draft.review === "Yes"); show("adsWrap", draft.ads === "Other"); show("locWrap", draft.locs === "Yes");
+          (draft.entity || []).forEach(function (v) { var el = form.querySelector('input[name="entity"][value="' + v + '"]'); if (el) el.checked = true; });
+          if ($("consent")) $("consent").checked = !!draft.consent;
+        }
+      } catch (e) {}
+      msg.className = ""; msg.textContent = "Payment was canceled. Your answers are still here -- submit again whenever you're ready.";
+      history.replaceState(null, "", location.pathname);
+      return;
+    }
+    var sessionId = params.get("session_id");
+    if (params.get("mache_paid") === "1" && sessionId) {
+      go.disabled = true; go.textContent = "Confirming payment...";
+      msg.className = ""; msg.textContent = "Confirming your payment...";
+      fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "confirm", session_id: sessionId }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (j) {
+          try { sessionStorage.removeItem("mhgFormDraft"); } catch (e) {}
+          if (j && j.ok && j.paid) {
+            form.reset(); ["reviewWrap", "adsWrap", "locWrap"].forEach(function (id) { show(id, false); });
+            go.textContent = "Application complete";
+            msg.className = ""; msg.textContent = "✅ Payment received -- thank you! Your application is complete. We'll be in touch to finish your listing on Mache Ayisien Global.";
+          } else {
+            go.disabled = false; go.textContent = "Click here to pay";
+            msg.className = "bad"; msg.textContent = "We saw your payment but could not confirm your application automatically. Please contact us so we can finish it by hand.";
+          }
+        })
+        .catch(function () {
+          go.disabled = false; go.textContent = "Click here to pay";
+          msg.className = "bad"; msg.textContent = "We could not confirm your payment just now. Please contact us.";
+        });
+      history.replaceState(null, "", location.pathname);
+    }
+  })();
 
   var qb = document.getElementById("quickBtn");
   if (qb) qb.addEventListener("click", function () {
