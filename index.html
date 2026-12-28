@@ -180,24 +180,24 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px}
 
     <div class="actions">
       <button class="btn" type="submit" id="go">Click here to pay</button>
-      <a class="btn pay" id="payNext" href="https://buy.stripe.com/7sY5kFentgpi3d44tG3Nm0y" target="_blank" rel="noopener">Next: pay $125 now</a>
+      <a class="btn pay" id="payNext" href="https://buy.stripe.com/3cI6oJa7d6OI14W0dq3Nm0A" target="_blank" rel="noopener">Next: pay $175 now</a>
     </div>
-    <p class="nexthint">Short on time? Choose Next to pay $125 now and we will call you to fill out the form together.</p>
+    <p class="nexthint">Short on time? Choose Next to pay $175 now and we will call you to fill out the form together.</p>
     <div id="formMsg" role="status" aria-live="polite"></div>
   </form>
 
   <footer>The WebSwan &middot; <a href="https://www.thewebswan.com" target="_blank" rel="noopener">www.thewebswan.com</a></footer>
 </main>
 
-<div class="bar" id="payBar"><a class="btn pay" id="payBarBtn" href="https://buy.stripe.com/7sY5kFentgpi3d44tG3Nm0y" target="_blank" rel="noopener">Pay $125 to continue your application</a></div>
+<div class="bar" id="payBar"><a class="btn pay" id="payBarBtn" href="https://buy.stripe.com/3cI6oJa7d6OI14W0dq3Nm0A" target="_blank" rel="noopener">Pay $175 to continue your application</a></div>
 
 <div class="modal" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payTitle">
   <div class="box">
     <h3 id="payTitle">Application received</h3>
     <p>Thank you. One last step to move forward:</p>
-    <div class="price">$125</div>
+    <div class="price">$175</div>
     <p><b>Onboarding and business verification</b><br><span class="small">Your profile goes live once the payment clears.</span></p>
-    <a class="btn pay" id="payBtn" href="https://buy.stripe.com/7sY5kFentgpi3d44tG3Nm0y" target="_blank" rel="noopener">Pay $125 now</a>
+    <a class="btn pay" id="payBtn" href="https://buy.stripe.com/3cI6oJa7d6OI14W0dq3Nm0A" target="_blank" rel="noopener">Pay $175 now</a>
     <button type="button" class="later" id="payLater">I will pay later</button>
   </div>
 </div>
@@ -307,10 +307,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px}
           if (j && j.ok && j.paid) {
             form.reset(); ["reviewWrap", "adsWrap", "locWrap"].forEach(function (id) { show(id, false); });
             go.textContent = "Application complete";
-            msg.className = "";
-            msg.innerHTML = "✅ Payment received -- thank you! Your application is complete. We'll be in touch to finish your listing on Mache Ayisien Global."
-              + "<br><br>Next step: once we're ready to build your listing (review the application, verify the business, set up the Google review and a linked website button, and proof the finished page), there's a one-time $175 review &amp; listing-completion fee -- the listing itself stays free for life. We'll send this link when it's time: "
-              + "<a href=\"https://buy.stripe.com/3cI6oJa7d6OI14W0dq3Nm0A\" target=\"_blank\" rel=\"noopener\">Pay the $175 review &amp; listing fee</a>.";
+            msg.className = ""; msg.textContent = "✅ Payment received -- thank you! Your application is complete and your listing on Mache Ayisien Global is free for life. We'll be in touch to finish building it.";
           } else {
             go.disabled = false; go.textContent = "Click here to pay";
             msg.className = "bad"; msg.textContent = "We saw your payment but could not confirm your application automatically. Please contact us so we can finish it by hand.";
