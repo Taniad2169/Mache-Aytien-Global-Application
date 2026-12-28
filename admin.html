@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#074f94">
+<meta name="robots" content="noindex, nofollow">
+<title>Mache Aytien Global — Applications (Admin)</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{--dark:#074f94;--mid:#74b2ed;--light:#15ace8;--ink:#17324c;--muted:#5f7891;--line:#cfe0f1;--soft:#f2f8fe;--white:#fff;--err:#b3261e;--ok:#17794a}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);line-height:1.5}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 80px}
+header{background:linear-gradient(135deg,var(--dark),var(--light));color:#fff;text-align:center;padding:24px 16px 22px}
+h1{margin:0 0 4px;font-size:clamp(1.2rem,4.5vw,1.6rem)}
+header p{margin:4px 0 0;opacity:.95;font-size:.9rem}
+.bar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn{display:inline-block;padding:11px 20px;border:0;border-radius:10px;background:var(--dark);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.outline{background:#fff;color:var(--dark);border:1.5px solid var(--line)}
+#who{font-size:.9rem;color:var(--muted);text-align:center;margin-top:8px}
+#status{text-align:center;margin-top:14px;color:var(--muted)}
+#status.err{color:var(--err);font-weight:600}
+.toolbar{display:flex;gap:10px;align-items:center;margin:20px 0 6px;flex-wrap:wrap}
+.toolbar input[type=search]{flex:1;min-width:180px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit}
+.count{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.card h3{margin:0 0 2px;color:var(--dark);font-size:1.1rem}
+.sub{color:var(--muted);font-size:.85rem;margin-bottom:10px}
+.badge{display:inline-block;background:#e8f6ee;color:var(--ok);font-size:.72rem;font-weight:700;border-radius:999px;padding:3px 10px;margin-left:6px;vertical-align:middle}
+dl{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin:0;font-size:.92rem}
+dt{color:var(--muted)}
+dd{margin:0}
+dd a{color:#0b6bc4}
+.actions{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}
+.actions a,.actions button{font-size:.85rem;padding:7px 12px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--dark);text-decoration:none;font-weight:600;cursor:pointer}
+.empty{text-align:center;color:var(--muted);padding:40px 16px}
+</style>
+</head>
+<body>
+<header>
+<h1>Mache Aytien Global — Applications</h1>
+<p>Owner-only. Shows every paid application, newest first, with everything needed to build the listing.</p>
+</header>
+<div class="wrap">
+  <div class="bar">
+    <button class="btn" id="signInBtn">Sign in with Google</button>
+    <button class="btn outline" id="refreshBtn" style="display:none">Refresh</button>
+    <button class="btn outline" id="signOutBtn" style="display:none">Sign out</button>
+  </div>
+  <div id="who"></div>
+  <div id="status">Sign in with your WebSwan Google account to view applications.</div>
+
+  <div id="listWrap" style="display:none">
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search business, owner, email, phone…">
+      <span class="count" id="count"></span>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBxuPZnF8rSZPkmoeqNR_9PQtFUJNKU3JM",
+  authDomain: "webswan-gigoia-task.firebaseapp.com",
+  projectId: "webswan-gigoia-task",
+  storageBucket: "webswan-gigoia-task.firebasestorage.app",
+  messagingSenderId: "970866236717",
+  appId: "1:970866236717:web:63ddb5c2557d083b8bc7a4",
+  measurementId: "G-YQ70H661LZ"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const FN_URL = "https://webswan-billing.netlify.app/.netlify/functions/mache-application";
+
+const signInBtn = document.getElementById('signInBtn');
+const signOutBtn = document.getElementById('signOutBtn');
+const refreshBtn = document.getElementById('refreshBtn');
+const whoEl = document.getElementById('who');
+const statusEl = document.getElementById('status');
+const listWrap = document.getElementById('listWrap');
+const listEl = document.getElementById('list');
+const countEl = document.getElementById('count');
+const searchEl = document.getElementById('search');
+
+let allApps = [];
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function fmtDate(ms) {
+  try { return new Date(ms).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' PT'; }
+  catch (e) { return ''; }
+}
+function fmtAmount(cents) { return typeof cents === 'number' ? '$' + (cents / 100).toFixed(2) : ''; }
+
+function renderList(apps) {
+  if (!apps.length) { listEl.innerHTML = '<div class="empty">No applications match.</div>'; return; }
+  listEl.innerHTML = apps.map(rec => {
+    const entity = Array.isArray(rec.entity) ? rec.entity.join(', ') : '';
+    const reviews = rec.review === 'Yes' ? `<a href="${esc(rec.reviewUrl)}" target="_blank" rel="noopener">${esc(rec.reviewUrl)}</a>` : 'No';
+    const ads = rec.ads === 'Other' ? `Other (${esc(rec.adsOther)})` : esc(rec.ads || '');
+    const locs = rec.locs === 'Yes' ? esc(rec.locAddr) : 'No';
+    const mailSubject = encodeURIComponent('Your Mache Aytien Global listing');
+    return `<div class="card">
+      <h3>${esc(rec.businessName)} <span class="badge">${esc(rec.amountPaid ? fmtAmount(rec.amountPaid) + ' paid' : 'paid')}</span></h3>
+      <div class="sub">Applied ${fmtDate(rec.at)}${rec.paidAt ? ' · paid ' + fmtDate(rec.paidAt) : ''}</div>
+      <dl>
+        <dt>Owner</dt><dd>${esc(rec.ownerName)}</dd>
+        <dt>Phone</dt><dd><a href="tel:${esc((rec.phone || '').replace(/[^\d+]/g, ''))}">${esc(rec.phone)}</a></dd>
+        <dt>Email</dt><dd><a href="mailto:${esc(rec.email)}?subject=${mailSubject}">${esc(rec.email)}</a></dd>
+        <dt>Address</dt><dd>${esc(rec.address)}</dd>
+        <dt>In business</dt><dd>${esc(rec.years)}</dd>
+        <dt>License</dt><dd>${esc(rec.license)}</dd>
+        <dt>Entity</dt><dd>${esc(entity)}</dd>
+        <dt>Google reviews</dt><dd>${reviews}</dd>
+        <dt>Advertises by</dt><dd>${ads}</dd>
+        <dt>Other locations</dt><dd>${locs}</dd>
+      </dl>
+      <div class="actions">
+        <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(rec.address || '')}" target="_blank" rel="noopener">📍 Map it</a>
+        <a href="mailto:${esc(rec.email)}?subject=${mailSubject}">✉️ Email them</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function applyFilter() {
+  const q = searchEl.value.trim().toLowerCase();
+  const filtered = !q ? allApps : allApps.filter(r => [r.businessName, r.ownerName, r.email, r.phone, r.address].some(v => String(v || '').toLowerCase().includes(q)));
+  countEl.textContent = filtered.length + (filtered.length === 1 ? ' application' : ' applications');
+  renderList(filtered);
+}
+searchEl.addEventListener('input', applyFilter);
+
+async function loadApplications() {
+  statusEl.style.display = ''; statusEl.className = ''; statusEl.textContent = 'Loading applications…';
+  listWrap.style.display = 'none';
+  try {
+    const user = auth.currentUser;
+    if (!user) throw new Error('Not signed in.');
+    const idToken = await user.getIdToken();
+    const r = await fetch(FN_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + idToken }, body: JSON.stringify({ action: 'list' }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || ('Server error ' + r.status));
+    allApps = Array.isArray(data.applications) ? data.applications : [];
+    statusEl.style.display = 'none';
+    listWrap.style.display = '';
+    applyFilter();
+  } catch (e) {
+    statusEl.className = 'err';
+    statusEl.textContent = '❌ ' + e.message;
+  }
+}
+
+signInBtn.addEventListener('click', async () => {
+  const p = new GoogleAuthProvider();
+  p.setCustomParameters({ prompt: 'select_account', login_hint: 'thewebswann@gmail.com' });
+  try { await signInWithPopup(auth, p); } catch (e) { statusEl.className = 'err'; statusEl.textContent = '❌ ' + e.message; }
+});
+signOutBtn.addEventListener('click', () => signOut(auth));
+refreshBtn.addEventListener('click', loadApplications);
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    signInBtn.style.display = 'none';
+    signOutBtn.style.display = '';
+    refreshBtn.style.display = '';
+    whoEl.textContent = 'Signed in as ' + user.email;
+    loadApplications();
+  } else {
+    signInBtn.style.display = '';
+    signOutBtn.style.display = 'none';
+    refreshBtn.style.display = 'none';
+    whoEl.textContent = '';
+    listWrap.style.display = 'none';
+    statusEl.style.display = '';
+    statusEl.className = '';
+    statusEl.textContent = 'Sign in with your WebSwan Google account to view applications.';
+  }
+});
+</script>
+</body>
+</html>
