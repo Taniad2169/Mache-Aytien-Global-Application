@@ -307,7 +307,10 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px}
           if (j && j.ok && j.paid) {
             form.reset(); ["reviewWrap", "adsWrap", "locWrap"].forEach(function (id) { show(id, false); });
             go.textContent = "Application complete";
-            msg.className = ""; msg.textContent = "✅ Payment received -- thank you! Your application is complete. We'll be in touch to finish your listing on Mache Ayisien Global.";
+            msg.className = "";
+            msg.innerHTML = "✅ Payment received -- thank you! Your application is complete. We'll be in touch to finish your listing on Mache Ayisien Global."
+              + "<br><br>Next step: once we're ready to build your listing (review the application, verify the business, set up the Google review and a linked website button, and proof the finished page), there's a one-time $175 review &amp; listing-completion fee -- the listing itself stays free for life. We'll send this link when it's time: "
+              + "<a href=\"https://buy.stripe.com/3cI6oJa7d6OI14W0dq3Nm0A\" target=\"_blank\" rel=\"noopener\">Pay the $175 review &amp; listing fee</a>.";
           } else {
             go.disabled = false; go.textContent = "Click here to pay";
             msg.className = "bad"; msg.textContent = "We saw your payment but could not confirm your application automatically. Please contact us so we can finish it by hand.";
