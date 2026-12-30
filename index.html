@@ -113,10 +113,6 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px}
   </div>
 
   <h2>Business application</h2>
-  <div class="quick" id="quickPay" role="note">
-    <p><b>Don't have time yet to fill out the form?</b> Click here to make the payment and we will call you to fill out the form together.</p>
-    <a class="btn pay" id="quickBtn" href="#payNext">Click here to make the payment</a>
-  </div>
   <form id="app" class="card" novalidate autocomplete="on">
     <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="hp" id="hp" tabindex="-1" autocomplete="off"></label></div>
 
@@ -184,9 +180,7 @@ footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:26px}
 
     <div class="actions">
       <button class="btn" type="submit" id="go">Click here to pay</button>
-      <a class="btn pay" id="payNext" href="https://buy.stripe.com/3cI6oJa7d6OI14W0dq3Nm0A" target="_blank" rel="noopener">Next: pay $175 now</a>
     </div>
-    <p class="nexthint">Short on time? Choose Next to pay $175 now and we will call you to fill out the form together.</p>
     <div id="formMsg" role="status" aria-live="polite"></div>
   </form>
 
